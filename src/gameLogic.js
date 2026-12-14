@@ -42,3 +42,14 @@ export function leaders(totals) {
   const max = Math.max(...totals)
   return totals.flatMap((t, i) => t === max ? [i] : [])
 }
+
+// Next player in `order` after `current` whose entry in `values` is still
+// empty (wrapping around), or null when everyone has a value
+export function nextUnfilled(order, values, current) {
+  const start = order.indexOf(current)
+  for (let step = 1; step <= order.length; step++) {
+    const pi = order[(start + step) % order.length]
+    if (values[pi] === null) return pi
+  }
+  return null
+}

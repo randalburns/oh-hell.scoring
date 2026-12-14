@@ -285,7 +285,6 @@
 .bid-input-sm { font-size: 16px; padding: 8px 6px; }
 .bid-input::-webkit-inner-spin-button, .bid-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .bid-input:focus { outline: none; border-color: var(--navy); }
-.bid-input-error { border-color: var(--missed) !important; }
 .bid-error-msg { font-size: 11px; color: var(--missed); font-weight: 600; white-space: nowrap; }
 .trick-score { font-size: 15px; font-weight: 700; min-width: 44px; text-align: right; }
 .trick-score.made { color: var(--made); }
@@ -323,3 +322,44 @@
   margin: 0 -4px;
 }
 .col-dealer-player { background: rgba(245,154,46,0.12); }
+
+/* ── Tap-to-pick entry ────────────────────────── */
+.pick-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: var(--radius-sm); padding: 6px 8px 6px 12px;
+  text-align: left; color: var(--text); min-height: 48px;
+}
+.pick-row .bid-player-col, .pick-row > .bid-player { flex: 1; min-width: 0; }
+.pick-row-dealer { background: rgba(245,154,46,0.10); }
+.pick-row-active { border-color: var(--navy); box-shadow: 0 0 0 2px rgba(35,63,88,0.15); }
+.pick-value {
+  min-width: 40px; height: 36px; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800; color: var(--text);
+  background: var(--surface2); border-radius: 6px;
+}
+.pick-value-empty { color: var(--border); }
+.pick-value-auto { background: transparent; border: 2px dashed var(--border); color: var(--text2); }
+.pick-value-error { color: var(--missed); }
+
+.pad-label { flex-shrink: 0; font-size: 13px; color: var(--text2); text-align: center; margin: 4px 0 8px; }
+.pad-label strong { color: var(--text); }
+.num-pad { flex-shrink: 0; display: grid; gap: 6px; }
+.num-pad-btn {
+  height: 50px; border-radius: var(--radius-sm); font-size: 20px; font-weight: 700;
+  background: var(--surface2); color: var(--text); border: 2px solid transparent;
+  touch-action: manipulation;
+}
+.num-pad-btn:active { background: var(--border); }
+.num-pad-btn.num-pad-highlight { border-color: var(--made); color: var(--made); }
+.num-pad-btn.num-pad-selected { background: var(--navy); border-color: var(--navy); color: #fff; }
+.num-pad-btn:disabled { opacity: 0.3; cursor: not-allowed; text-decoration: line-through; }
+.num-pad-inactive .num-pad-btn:disabled { text-decoration: none; }
+.made-btn {
+  flex-shrink: 0; width: 100%; height: 46px; margin-bottom: 6px;
+  border-radius: var(--radius-sm); font-size: 16px; font-weight: 700;
+  background: rgba(43,138,62,0.12); color: var(--made); border: 2px solid rgba(43,138,62,0.35);
+  touch-action: manipulation;
+}
+.made-btn:active { background: rgba(43,138,62,0.22); }
+.made-btn:disabled { opacity: 0.4; }

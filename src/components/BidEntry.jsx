@@ -1,34 +1,38 @@
-import { useState, useRef, Fragment } from 'react'
+import { useState, Fragment } from 'react'
+import NumberPad from './NumberPad'
+import { nextUnfilled } from '../gameLogic'
+import { useDigitKeys } from '../useDigitKeys'
 
 export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, onConfirm, onCancel }) {
-  const [bids, setBids] = useState(Array(players.length).fill(''))
+  const [bids, setBids] = useState(() => Array(players.length).fill(null))
+  // The player the number pad currently applies to; advances after each pick
+  const [active, setActive] = useState(playerOrder[0])
 
-  function setBid(pi, val) {
-    const next = [...bids]
-    next[pi] = val
-    setBids(next)
-  }
-
-  const parsed = bids.map(b => b === '' ? null : parseInt(b))
-  const allFilled = parsed.every(b => b !== null && !isNaN(b) && b >= 0 && b <= cardCount)
-  const bidSum = parsed.reduce((s, b) => s + (b !== null && !isNaN(b) && b >= 0 ? b : 0), 0)
+  const allFilled = bids.every(b => b !== null)
+  const bidSum = bids.reduce((s, b) => s + (b ?? 0), 0)
   const remaining = cardCount - bidSum
   const over = bidSum > cardCount
 
-  const inputRefs = useRef([])
-
+  // Dealer may not bid the number that makes total bids equal the cards dealt
   const nonDealerOrder = playerOrder.slice(0, -1)
-  const nonDealerSum = nonDealerOrder.reduce((s, pi) => s + (parsed[pi] ?? 0), 0)
+  const nonDealerAllFilled = nonDealerOrder.every(pi => bids[pi] !== null)
+  const nonDealerSum = nonDealerOrder.reduce((s, pi) => s + (bids[pi] ?? 0), 0)
   const forbidden = cardCount - nonDealerSum
-  const nonDealerAllFilled = nonDealerOrder.every(pi => {
-    const b = parsed[pi]; return b !== null && !isNaN(b) && b >= 0 && b <= cardCount
-  })
-  const dealerParsed = parsed[dealerIdx]
-  const dealerBlocked = dealerParsed !== null && !isNaN(dealerParsed) && dealerParsed === forbidden
+  const hasForbidden = nonDealerAllFilled && forbidden >= 0
+  const dealerBlocked = hasForbidden && bids[dealerIdx] === forbidden
+  const padDisabled = active === dealerIdx && hasForbidden ? [forbidden] : []
+
+  function pick(n) {
+    if (active === null || n > cardCount || padDisabled.includes(n)) return
+    const next = bids.map((b, i) => i === active ? n : b)
+    setBids(next)
+    setActive(nextUnfilled(playerOrder, next, active))
+  }
+  useDigitKeys(pick)
 
   function handleConfirm() {
     if (!allFilled || dealerBlocked) return
-    onConfirm(parsed)
+    onConfirm(bids)
   }
 
   const fillPct = Math.min(100, (bidSum / cardCount) * 100)
@@ -52,45 +56,46 @@ export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, o
 
         <div className="bid-grid-scroll">
           <div className="bid-grid">
-            {playerOrder.map((pi, orderPos) => {
+            {playerOrder.map(pi => {
               const isDealer = pi === dealerIdx
-              const isForbidden = isDealer && parsed[pi] !== null && !isNaN(parsed[pi]) && parsed[pi] === forbidden
+              const isForbidden = isDealer && dealerBlocked
               return (
                 <Fragment key={pi}>
                   {isDealer && nonDealerAllFilled && (
                     <div className="dealer-bid-hint">
                       {nonDealerSum} trick{nonDealerSum !== 1 ? 's' : ''} bid
-                      {forbidden >= 0 && forbidden <= cardCount
-                        ? ` — no ${forbidden}`
-                        : ' — any bid OK'}
+                      {hasForbidden ? ` — no ${forbidden}` : ' — any bid OK'}
                     </div>
                   )}
-                  <div className={`bid-row ${isDealer ? 'bid-row-dealer' : ''}`}>
+                  <button type="button"
+                    className={`pick-row ${pi === active ? 'pick-row-active' : ''} ${isDealer ? 'pick-row-dealer' : ''}`}
+                    onClick={() => setActive(pi)}
+                  >
                     <span className="bid-player">
                       {players[pi]}
                       {isDealer && <span className="dealer-tag">D</span>}
                     </span>
-                    <input
-                      ref={el => inputRefs.current[orderPos] = el}
-                      className={`bid-input ${isForbidden ? 'bid-input-error' : ''}`}
-                      type="number" inputMode="numeric" min="0" max={cardCount}
-                      value={bids[pi]} onChange={e => setBid(pi, e.target.value)}
-                      placeholder="–"
-                      autoFocus={orderPos === 0}
-                      onKeyDown={e => {
-                        if (e.key === 'Tab' && !e.shiftKey) {
-                          const next = inputRefs.current[orderPos + 1]
-                          if (next) { e.preventDefault(); next.focus() }
-                        }
-                      }}
-                    />
                     {isForbidden && <span className="bid-error-msg">No {forbidden}!</span>}
-                  </div>
+                    <span className={`pick-value ${bids[pi] === null ? 'pick-value-empty' : ''} ${isForbidden ? 'pick-value-error' : ''}`}>
+                      {bids[pi] ?? '–'}
+                    </span>
+                  </button>
                 </Fragment>
               )
             })}
           </div>
         </div>
+
+        <div className="pad-label">
+          {active !== null ? <>Bid for <strong>{players[active]}</strong></> : 'Tap a player to change their bid'}
+        </div>
+        <NumberPad
+          max={cardCount}
+          value={active !== null ? bids[active] : null}
+          disabled={padDisabled}
+          inactive={active === null}
+          onPick={pick}
+        />
 
         <div className="sheet-actions">
           <button className="btn-secondary" onClick={onCancel}>Cancel</button>

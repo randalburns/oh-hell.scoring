@@ -1,23 +1,27 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --green: #003375;
-  --green-dark: #002855;
-  --green-light: #4a8dc8;
-  --gold: #FDB515;
-  --gold-dark: #c98a00;
-  --bg: #f8f9fa;
-  --surface: #ffffff;
-  --surface2: #f1f3f5;
-  --border: #dee2e6;
-  --text: #212529;
-  --text2: #6c757d;
-  --p1: #1971c2;
-  --p2: #c92a2a;
+  /* Palette taken from the app icon: sunset sky, fjord blues, cream */
+  --primary: #c64f1b;
+  --primary-dark: #a23f13;
+  --gold: #f59a2e;
+  --gold-dark: #b4650f;
+  --night: #16222e;
+  --navy: #233f58;
+  --cream: #f1e3bd;
+  --bg: #faf5ea;
+  --surface: #fffdf8;
+  --surface2: #f2ead9;
+  --border: #e2d7c0;
+  --text: #1c2531;
+  --text2: #6d6658;
+  --made: #2b8a3e;
+  --missed: #c92a2a;
+  --night-gradient: linear-gradient(160deg, var(--night) 0%, var(--navy) 100%);
   --radius: 12px;
   --radius-sm: 8px;
-  --shadow: 0 2px 8px rgba(0,0,0,0.10);
-  --shadow-lg: 0 8px 32px rgba(0,0,0,0.18);
+  --shadow: 0 2px 8px rgba(22,34,46,0.10);
+  --shadow-lg: 0 8px 32px rgba(22,34,46,0.22);
 }
 
 html, body {
@@ -57,7 +61,7 @@ input {
 
 /* Buttons */
 .btn-primary {
-  background: var(--green);
+  background: var(--primary);
   color: #fff;
   border-radius: var(--radius);
   padding: 14px 24px;
@@ -65,7 +69,7 @@ input {
   font-weight: 600;
   transition: background 0.15s;
 }
-.btn-primary:active { background: var(--green-dark); }
+.btn-primary:active { background: var(--primary-dark); }
 .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .btn-secondary {
@@ -80,13 +84,13 @@ input {
 
 .btn-ghost {
   background: transparent;
-  color: var(--green);
+  color: var(--primary);
   font-size: 15px;
   font-weight: 500;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
 }
-.btn-ghost:active { background: rgba(45,106,79,0.1); }
+.btn-ghost:active { background: rgba(198,79,27,0.1); }
 
 
 .btn-lg { width: 100%; padding: 16px; font-size: 18px; }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import scream from '../assets/scream.jpg'
 
 export default function Setup({ onStart, onBack }) {
   const [name, setName] = useState('')
@@ -34,7 +35,7 @@ export default function Setup({ onStart, onBack }) {
     <div className="setup-screen">
       <div className="setup-card">
         <button className="btn-ghost setup-back" onClick={onBack}>← Back</button>
-        <div className="setup-icon">🃏</div>
+        <img className="setup-icon" src={scream} alt="" />
         <h1 className="setup-title">New Game</h1>
         <form onSubmit={handleStart} className="setup-form">
           <div className="field-group">

@@ -1,8 +1,10 @@
+import scream from '../assets/scream.jpg'
+
 export default function Home({ sessions, onNew, onResume, onDelete }) {
   return (
     <div className="home-screen">
       <div className="home-hero">
-        <div className="home-icon">🃏</div>
+        <img className="home-icon" src={scream} alt="" />
         <h1 className="home-title">Oh Hell!</h1>
         <p className="home-subtitle">Trick-taking bid scoring</p>
       </div>

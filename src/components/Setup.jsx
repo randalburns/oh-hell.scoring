@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 export default function Setup({ onStart, onBack }) {
   const [name, setName] = useState('')
@@ -7,12 +7,14 @@ export default function Setup({ onStart, onBack }) {
   const [maxCards, setMaxCards] = useState(7)
   const [downOnly, setDownOnly] = useState(false)
 
-  const cardLimit = Math.min(10, Math.floor(52 / numPlayers))
+  const limitFor = n => Math.min(10, Math.floor(52 / n))
+  const cardLimit = limitFor(numPlayers)
 
   // Clamp maxCards when player count changes
-  useEffect(() => {
-    if (maxCards > cardLimit) setMaxCards(Math.max(4, cardLimit))
-  }, [numPlayers, cardLimit])
+  function changeNumPlayers(n) {
+    setNumPlayers(n)
+    if (maxCards > limitFor(n)) setMaxCards(Math.max(4, limitFor(n)))
+  }
 
   function setPlayer(i, val) {
     const next = [...playerNames]
@@ -47,7 +49,7 @@ export default function Setup({ onStart, onBack }) {
               {[3,4,5,6,7,8,9,10,11,12].map(n => (
                 <button key={n} type="button"
                   className={`num-btn ${numPlayers === n ? 'active' : ''}`}
-                  onClick={() => setNumPlayers(n)}
+                  onClick={() => changeNumPlayers(n)}
                 >{n}</button>
               ))}
             </div>

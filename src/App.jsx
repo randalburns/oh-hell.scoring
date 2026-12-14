@@ -139,11 +139,19 @@ function App() {
         <div className="view-loading-text">Loading game…</div>
       </div>
     )
-    if (viewState) return (
+    if (!viewState) return (
+      <div className="view-loading">
+        <div className="view-missing">
+          <div className="view-loading-text">Game not found</div>
+          <p className="view-missing-hint">This share link is invalid or the game is no longer available.</p>
+          <button className="btn-primary" onClick={exitViewMode}>Go to Home</button>
+        </div>
+      </div>
+    )
+    return (
       <GameBoard
         players={viewState.players}
         sessionName={viewState.name}
-        maxCards={viewState.maxCards}
         rounds={viewState.rounds}
         currentRoundIdx={viewState.currentRoundIdx}
         onSubmitBids={() => {}}
@@ -172,7 +180,6 @@ function App() {
     <GameBoard
       players={players}
       sessionName={sessionName}
-      maxCards={maxCards}
       rounds={rounds}
       currentRoundIdx={currentRoundIdx}
       onSubmitBids={submitBids}

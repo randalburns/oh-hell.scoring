@@ -5,6 +5,8 @@
   min-height: 100svh;
 }
 .view-loading-text { font-size: 18px; font-weight: 600; color: rgba(255,255,255,0.7); }
+.view-missing { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px; text-align: center; }
+.view-missing-hint { font-size: 14px; color: rgba(255,255,255,0.5); margin: 0 0 8px; }
 
 /* ── Home Screen ──────────────────────────────── */
 .home-screen {
@@ -315,5 +317,4 @@
   padding: 4px 4px;
   margin: 0 -4px;
 }
-.col-dealer { width: 20px; font-size: 11px; color: var(--text2); }
 .col-dealer-player { background: rgba(253,181,21,0.12); }

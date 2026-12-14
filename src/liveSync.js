@@ -21,10 +21,15 @@ export function updateLiveSession(gameId, state) {
   set(ref(db, `games/${gameId}`), state)
 }
 
+// Calls back with the game state, or null if the game is missing or unreadable.
 // Returns an unsubscribe function
 export function subscribeLiveSession(gameId, callback) {
-  return onValue(ref(db, `games/${gameId}`), snapshot => {
-    const data = snapshot.val()
-    if (data) callback(normalize(data))
-  })
+  return onValue(
+    ref(db, `games/${gameId}`),
+    snapshot => {
+      const data = snapshot.val()
+      callback(data ? normalize(data) : null)
+    },
+    () => callback(null)
+  )
 }

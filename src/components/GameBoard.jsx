@@ -2,9 +2,9 @@ import { useState } from 'react'
 import BidEntry from './BidEntry'
 import TrickEntry from './TrickEntry'
 import RoundEdit from './RoundEdit'
-import { roundScore, cumulativeTotals, dealerForRound, bidOrder } from '../gameLogic'
+import { cumulativeTotals, leaders, dealerForRound, bidOrder } from '../gameLogic'
 
-export default function GameBoard({ players, sessionName, maxCards, rounds, currentRoundIdx, onSubmitBids, onSubmitTricks, onEditRound, onExit, onShare, onRenamePlayer, onRenameGame, readOnly = false }) {
+export default function GameBoard({ players, sessionName, rounds, currentRoundIdx, onSubmitBids, onSubmitTricks, onEditRound, onExit, onShare, onRenamePlayer, onRenameGame, readOnly = false }) {
   const [showBids, setShowBids] = useState(false)
   const [showTricks, setShowTricks] = useState(false)
   const [editingIdx, setEditingIdx] = useState(null)
@@ -50,7 +50,8 @@ export default function GameBoard({ players, sessionName, maxCards, rounds, curr
   const currentDealer = !done ? dealerForRound(currentRoundIdx, players.length) : null
   const currentBidOrder = !done ? bidOrder(currentRoundIdx, players.length) : null
   const totals = cumulativeTotals(rounds, players.length)
-  const leaderIdx = totals.indexOf(Math.max(...totals))
+  const winners = leaders(totals)
+  const topScore = totals[winners[0]]
 
   function handleBidConfirm(bids) {
     setShowBids(false)
@@ -65,20 +66,6 @@ export default function GameBoard({ players, sessionName, maxCards, rounds, curr
   function handleEditSave(bids, tricks) {
     setEditingIdx(null)
     onEditRound(editingIdx, bids, tricks)
-  }
-
-  // Running cumulative totals per player after each completed round
-  function getCumTotals(upToIdx) {
-    let totals = Array(players.length).fill(0)
-    for (let i = 0; i <= upToIdx; i++) {
-      const r = rounds[i]
-      if (!r.tricks) break
-      for (let p = 0; p < players.length; p++) {
-        const s = roundScore(r.bids[p], r.tricks[p])
-        if (s !== null) totals[p] += s
-      }
-    }
-    return totals
   }
 
   const shortNames = players.map(p => p.length > 7 ? p.slice(0, 7) : p)
@@ -121,7 +108,7 @@ export default function GameBoard({ players, sessionName, maxCards, rounds, curr
       {/* Totals bar */}
       <div className="totals-bar">
         {players.map((p, i) => (
-          <div key={i} className={`total-cell ${i === leaderIdx && done ? 'total-winner' : ''}`}>
+          <div key={i} className={`total-cell ${done && winners.includes(i) ? 'total-winner' : ''}`}>
             <span className="total-name">{shortNames[i]}</span>
             <span className="total-score">{totals[i]}</span>
           </div>
@@ -166,9 +153,8 @@ export default function GameBoard({ players, sessionName, maxCards, rounds, curr
             {rounds.map((r, ri) => {
               const scored = r.tricks !== null
               const isCurrent = ri === currentRoundIdx
-              const cumByPlayer = scored ? getCumTotals(ri) : null
+              const cumByPlayer = scored ? cumulativeTotals(rounds.slice(0, ri + 1), players.length) : null
               const rowDealer = dealerForRound(ri, players.length)
-              const order = bidOrder(ri, players.length)
               return (
                 <tr
                   key={ri}
@@ -204,10 +190,14 @@ export default function GameBoard({ players, sessionName, maxCards, rounds, curr
       {done && (
         <div className="final-banner">
           <div className="final-title">🎉 Game Over!</div>
-          <div className="final-winner">{players[leaderIdx]} wins with {totals[leaderIdx]} pts</div>
+          <div className="final-winner">
+            {winners.length === 1
+              ? `${players[winners[0]]} wins with ${topScore} pts`
+              : `${winners.map(i => players[i]).join(' & ')} tie with ${topScore} pts`}
+          </div>
           <div className="final-scores">
             {players.map((p, i) => (
-              <span key={i} className={i === leaderIdx ? 'final-score-winner' : 'final-score'}>
+              <span key={i} className={winners.includes(i) ? 'final-score-winner' : 'final-score'}>
                 {p}: {totals[i]}
               </span>
             ))}
@@ -261,6 +251,7 @@ export default function GameBoard({ players, sessionName, maxCards, rounds, curr
           players={players}
           dealerIdx={dealerForRound(editingIdx, players.length)}
           playerOrder={bidOrder(editingIdx, players.length)}
+          requireTricks={editingIdx < currentRoundIdx}
           onSave={handleEditSave}
           onCancel={() => setEditingIdx(null)}
         />

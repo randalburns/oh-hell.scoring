@@ -24,15 +24,21 @@ export function roundScore(bid, actual) {
   return actual === bid ? 10 + actual : actual
 }
 
-// Cumulative totals per player up through round index (inclusive)
+// Cumulative totals per player across all scored rounds
 export function cumulativeTotals(rounds, numPlayers) {
   const totals = Array(numPlayers).fill(0)
   for (const r of rounds) {
-    if (!r.tricks) break
+    if (!r.tricks) continue
     for (let p = 0; p < numPlayers; p++) {
       const s = roundScore(r.bids[p], r.tricks[p])
       if (s !== null) totals[p] += s
     }
   }
   return totals
+}
+
+// Indices of every player sharing the top score
+export function leaders(totals) {
+  const max = Math.max(...totals)
+  return totals.flatMap((t, i) => t === max ? [i] : [])
 }

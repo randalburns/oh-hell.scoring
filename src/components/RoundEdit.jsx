@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { roundScore } from '../gameLogic'
 
-export default function RoundEdit({ round, players, playerOrder, dealerIdx, onSave, onCancel }) {
+export default function RoundEdit({ round, players, playerOrder, dealerIdx, requireTricks = false, onSave, onCancel }) {
   const [bids, setBids] = useState(round.bids.map(String))
   const [tricks, setTricks] = useState(round.tricks ? round.tricks.map(String) : Array(players.length).fill(''))
 
@@ -17,7 +17,7 @@ export default function RoundEdit({ round, players, playerOrder, dealerIdx, onSa
   const trickSum = parsedTricks.reduce((s, t) => s + (t ?? 0), 0)
   const bidsOk = parsedBids.every(b => b !== null && !isNaN(b) && b >= 0 && b <= cardCount)
   const tricksOk = tricksAllFilled && parsedTricks.every(t => !isNaN(t) && t >= 0) && trickSum === cardCount
-  const canSave = bidsOk && (tricksAllEmpty || tricksOk)
+  const canSave = bidsOk && (tricksOk || (tricksAllEmpty && !requireTricks))
   const saveLabel = tricksAllEmpty ? 'Save Bids' : 'Save'
 
   function handleSave() {
@@ -58,7 +58,10 @@ export default function RoundEdit({ round, players, playerOrder, dealerIdx, onSa
             )
           })}
         </div>
-        {tricksPartial && (
+        {requireTricks && !tricksAllFilled && (
+          <div className="bid-summary bid-summary-error">This round has been played — fill in all tricks</div>
+        )}
+        {!requireTricks && tricksPartial && (
           <div className="bid-summary bid-summary-error">Fill in all tricks or leave them all empty</div>
         )}
         {tricksAllFilled && !tricksOk && (

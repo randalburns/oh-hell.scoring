@@ -55,15 +55,31 @@ function App() {
     }
   }
 
+  // Resolves to 'shared', 'copied', 'cancelled' or 'manual'.
+  // Nothing is awaited before the share/clipboard call: Safari only allows
+  // those while the tap that triggered them is still fresh.
   async function handleShare() {
-    const state = { name: sessionName, players, maxCards, rounds, currentRoundIdx }
     if (!liveIdRef.current) {
-      liveIdRef.current = await createLiveSession(state)
+      liveIdRef.current = createLiveSession({ name: sessionName, players, maxCards, rounds, currentRoundIdx })
       // Persist so liveId survives a refresh
       persist(activeId, sessionName, players, maxCards, rounds, currentRoundIdx)
     }
     const url = `${window.location.origin}${window.location.pathname}?live=${liveIdRef.current}`
-    await navigator.clipboard.writeText(url)
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: sessionName, url })
+        return 'shared'
+      } catch (err) {
+        if (err.name === 'AbortError') return 'cancelled'
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      return 'copied'
+    } catch {
+      window.prompt('Copy this link to share the game:', url)
+      return 'manual'
+    }
   }
 
   function startNew(name, plrs, mc, downOnly = false) {

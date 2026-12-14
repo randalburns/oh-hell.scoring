@@ -11,14 +11,15 @@ function normalize(data) {
   return { ...data, players, rounds }
 }
 
-export async function createLiveSession(state) {
+// The id is generated locally, so it is available before the write completes
+export function createLiveSession(state) {
   const newRef = push(ref(db, 'games'))
-  await set(newRef, state)
+  set(newRef, state).catch(err => console.error('Live share write failed', err))
   return newRef.key
 }
 
 export function updateLiveSession(gameId, state) {
-  set(ref(db, `games/${gameId}`), state)
+  set(ref(db, `games/${gameId}`), state).catch(err => console.error('Live share write failed', err))
 }
 
 // Calls back with the game state, or null if the game is missing or unreadable.

@@ -39,7 +39,7 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
   }
 
   async function handleShare() {
-    await onShare()
+    if (await onShare() !== 'copied') return
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }

@@ -121,11 +121,12 @@
 .num-btn-disabled { opacity: 0.25; cursor: not-allowed; }
 
 /* ── Game Board ───────────────────────────────── */
-.board { flex: 1; display: flex; flex-direction: column; background: var(--bg); }
+/* Fills the screen exactly: only the scoresheet scrolls */
+.board { height: 100svh; height: 100dvh; display: flex; flex-direction: column; background: var(--bg); overflow: hidden; }
 .board-header {
   display: flex; align-items: center; justify-content: space-between;
   padding: calc(12px + env(safe-area-inset-top)) 16px 12px; background: var(--night); color: #fff;
-  position: sticky; top: 0; z-index: 10;
+  flex-shrink: 0;
 }
 .board-title { font-weight: 700; font-size: 17px; color: #fff; }
 .btn-exit { color: var(--gold) !important; }
@@ -140,84 +141,101 @@
   border-radius: 4px; padding: 1px 6px; margin-left: 8px; vertical-align: middle;
 }
 
-/* Totals bar */
-.totals-bar {
-  display: flex; background: var(--navy); border-bottom: 2px solid var(--gold);
+/* Scoresheet: one scroll area in both directions. The header rows stick to
+   the top and the round/cards columns to the left, so every sticky cell
+   needs a solid background. */
+.scoresheet-wrap {
+  flex: 1; min-height: 0; overflow: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
-.total-cell {
-  flex: 1; display: flex; flex-direction: column; align-items: center;
-  padding: 8px 4px; border-right: 1px solid rgba(255,255,255,0.1);
+.scoresheet {
+  width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px;
+  min-width: 320px;
 }
-.total-cell:last-child { border-right: none; }
-.total-name { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.7); letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.col-player-name-editable { cursor: pointer; }
-.col-player-name-editable:active { background: var(--border); }
-.col-player-name { min-width: 52px; text-transform: none !important; }
+.scoresheet thead th {
+  position: sticky; top: 0; z-index: 2;
+  background: var(--navy); color: rgba(255,255,255,0.7);
+  padding: 0 4px; text-align: center;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
+}
+/* second header row sits under the fixed-height name/total row */
+.scoresheet thead tr:first-child th { height: var(--head-h); }
+.scoresheet thead tr:last-child th {
+  top: var(--head-h); height: 22px;
+  background: var(--surface2); color: var(--text2);
+  border-bottom: 2px solid var(--gold);
+}
+.scoresheet thead th.col-round, .scoresheet thead th.col-cards {
+  z-index: 3; border-bottom: 2px solid var(--gold);
+}
+.scoresheet { --head-h: 52px; --col-round-w: 30px; }
+
+.col-round, .col-cards { position: sticky; z-index: 1; }
+.col-round { left: 0; width: var(--col-round-w); min-width: var(--col-round-w); max-width: var(--col-round-w); }
+.col-cards { left: var(--col-round-w); width: 26px; min-width: 26px; border-right: 1px solid var(--border); }
+.col-sub { min-width: 32px; }
+
+.col-player { min-width: 64px; border-left: 1px solid rgba(255,255,255,0.1); }
+.col-player-editable { cursor: pointer; }
+.col-player-editable:active { background: var(--night) !important; }
+.player-name {
+  display: block; text-transform: none; font-size: 11px; font-weight: 600;
+  letter-spacing: 0.3px; white-space: nowrap;
+}
+.player-total { display: block; font-size: 22px; line-height: 1.15; font-weight: 800; color: #fff; letter-spacing: 0; }
+.col-player-ahead .player-name, .col-player-ahead .player-total { color: var(--gold); }
 .name-header-input {
-  background: transparent; border: none; border-bottom: 1px solid var(--text2);
-  font-size: 11px; font-weight: 700; color: var(--text); text-align: center;
-  outline: none; width: 100%; padding: 0; font-family: inherit;
+  background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.6);
+  font-size: 16px; font-weight: 700; color: #fff; text-align: center;
+  outline: none; padding: 0; font-family: inherit; border-radius: 0;
+  /* take the column's width without stretching it */
+  width: 0; min-width: 100%;
 }
 .board-title-editable { cursor: pointer; }
+.edit-mark { font-size: 12px; opacity: 0.55; margin-left: 6px; }
 .game-name-input {
   background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.5);
   color: #fff; font-size: 17px; font-weight: 700; text-align: center;
   outline: none; width: 160px; font-family: inherit; padding: 0 2px;
 }
-.total-score { font-size: 22px; font-weight: 800; color: #fff; }
-.total-winner .total-score { color: var(--gold); }
-.total-winner .total-name { color: var(--gold); }
 
-/* Scoresheet table */
-.scoresheet-wrap { overflow-x: auto; flex: 1; }
-.scoresheet {
-  width: 100%; border-collapse: collapse; font-size: 13px;
-  min-width: 320px;
-}
-.scoresheet thead th {
-  background: var(--surface2); padding: 8px 6px; text-align: center;
-  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px;
-  color: var(--text2); border-bottom: 1px solid var(--border);
-}
-.scoresheet thead tr:last-child th { border-bottom: 2px solid var(--border); }
-.col-round { width: 24px; }
-.col-cards { width: 20px; }
-.col-player-name { min-width: 52px; }
-.col-sub { width: 28px; }
-
+.round-row { scroll-margin-top: 80px; }
 .round-row td {
   padding: 5px 3px; text-align: center; border-bottom: 1px solid var(--border);
-  color: var(--text2); font-size: 13px;
+  color: var(--text2); font-size: 13px; background: var(--bg);
 }
-.round-row.round-current { background: rgba(35,63,88,0.05); }
-.round-row.round-current td { color: var(--text); font-weight: 600; }
-.round-row.round-past.round-tappable { cursor: pointer; }
-.round-row.round-past.round-tappable:active { background: var(--surface2); }
+.round-row.round-current td { background: var(--row-current); color: var(--text); font-weight: 600; }
+.round-row.round-current td.col-dealer-player { background: var(--row-dealer); }
+.round-row.round-tappable { cursor: pointer; }
+.round-row.round-tappable:active td { background: var(--surface2); }
 
-.score-cell { vertical-align: middle; }
+.score-cell { vertical-align: middle; white-space: nowrap; }
 .score-cell.made { color: var(--made); font-weight: 700; }
 .score-cell.missed { color: var(--missed); }
-.score-cum { font-weight: 700; color: var(--text); }
-.score-empty { color: var(--border); }
+.took { opacity: 0.75; }
+.score-cum { font-weight: 700; color: var(--text) !important; }
+.score-empty { color: var(--border) !important; }
+
+/* stays put while the table scrolls sideways */
+.board-hint {
+  position: sticky; left: 0; margin: 0; padding: 12px 16px 16px;
+  font-size: 12px; color: var(--text2); text-align: center;
+}
+.took-key { color: var(--missed); font-weight: 600; }
 
 /* Final banner */
 .final-banner {
-  margin: 12px; background: var(--night); border-radius: var(--radius);
-  padding: 20px; text-align: center; color: #fff;
+  flex-shrink: 0; background: var(--night); border-top: 1px solid rgba(255,255,255,0.12);
+  padding: 12px 16px 14px; text-align: center; color: #fff;
 }
-.final-title { font-size: 24px; margin-bottom: 6px; }
-.final-winner { font-size: 18px; font-weight: 700; color: var(--gold); margin-bottom: 12px; }
-.final-scores { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.final-score { font-size: 14px; color: rgba(255,255,255,0.7); }
-.final-score-winner { font-size: 14px; font-weight: 700; color: var(--gold); }
+.final-title { font-size: 20px; margin-bottom: 2px; }
+.final-winner { font-size: 17px; font-weight: 700; color: var(--gold); }
 
 /* ── Bottom bar ───────────────────────────────── */
 .bottom-bar {
-  position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-  width: 100%; max-width: 480px;
+  flex-shrink: 0;
   padding: 12px 16px; padding-bottom: calc(12px + env(safe-area-inset-bottom));
-  background: rgba(255,253,248,0.95); backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--border); z-index: 20;
+  background: var(--surface); border-top: 1px solid var(--border);
 }
 .btn-add-hand { width: 100%; padding: 16px; font-size: 16px; letter-spacing: 0.2px; border-radius: var(--radius); }
 
@@ -303,7 +321,6 @@
   border-radius: 3px; padding: 0px 4px; margin-left: 5px;
   vertical-align: middle; letter-spacing: 0.3px;
 }
-.col-dealer-player { background: rgba(245,154,46,0.12); }
 
 /* ── Tap-to-pick entry ────────────────────────── */
 .pick-row {

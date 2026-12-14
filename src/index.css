@@ -17,6 +17,8 @@
   --text2: #6d6658;
   --made: #2b8a3e;
   --missed: #c92a2a;
+  --row-current: #efece3;
+  --row-dealer: #f6dcb4;
   --night-gradient: linear-gradient(160deg, var(--night) 0%, var(--navy) 100%);
   --radius: 12px;
   --radius-sm: 8px;

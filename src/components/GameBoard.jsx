@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BidEntry from './BidEntry'
 import TrickEntry from './TrickEntry'
 import RoundEdit from './RoundEdit'
@@ -52,6 +52,14 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
   const totals = cumulativeTotals(rounds, players.length)
   const winners = leaders(totals)
   const topScore = totals[winners[0]]
+  // Whoever is ahead is marked during play too, once anyone has scored
+  const ahead = done || topScore > 0 ? winners : []
+
+  // Long games scroll: keep the round being played in view
+  const sheetRef = useRef(null)
+  useEffect(() => {
+    sheetRef.current?.querySelector('.round-current')?.scrollIntoView({ block: 'nearest' })
+  }, [currentRoundIdx])
 
   function handleBidConfirm(bids) {
     setShowBids(false)
@@ -68,7 +76,7 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
     onEditRound(editingIdx, bids, tricks)
   }
 
-  const shortNames = players.map(p => p.length > 7 ? p.slice(0, 7) : p)
+  const shortNames = players.map(p => p.slice(0, 9))
 
   return (
     <div className="board">
@@ -92,6 +100,7 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
             onClick={() => !readOnly && startEditGame()}
           >
             {sessionName}
+            {!readOnly && <span className="edit-mark" aria-hidden="true">✎</span>}
             {readOnly && <span className="view-badge">view only</span>}
           </span>
         )}
@@ -105,26 +114,28 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
         </div>
       </header>
 
-      {/* Totals bar */}
-      <div className="totals-bar">
-        {players.map((p, i) => (
-          <div key={i} className={`total-cell ${done && winners.includes(i) ? 'total-winner' : ''}`}>
-            <span className="total-name">{shortNames[i]}</span>
-            <span className="total-score">{totals[i]}</span>
+      {done && (
+        <div className="final-banner">
+          <div className="final-title">🎉 Game Over!</div>
+          <div className="final-winner">
+            {winners.length === 1
+              ? `${players[winners[0]]} wins with ${topScore} pts`
+              : `${winners.map(i => players[i]).join(' & ')} tie with ${topScore} pts`}
           </div>
-        ))}
-      </div>
+        </div>
+      )}
 
-      {/* Scoresheet table */}
-      <div className="scoresheet-wrap">
+      {/* Scoresheet: scrolls both ways; names, totals and the round columns stay pinned */}
+      <div className="scoresheet-wrap" ref={sheetRef}>
         <table className="scoresheet">
           <thead>
             <tr>
               <th className="col-round" rowSpan={2}>Rd</th>
-              <th className="col-cards" rowSpan={2}>♠</th>
+              <th className="col-cards" rowSpan={2} aria-label="Cards">♠</th>
               {players.map((p, i) => (
-                <th key={i} className={`col-player-name ${!readOnly ? 'col-player-name-editable' : ''}`}
+                <th key={i} className={`col-player ${ahead.includes(i) ? 'col-player-ahead' : ''} ${!readOnly ? 'col-player-editable' : ''}`}
                   colSpan={2} onClick={() => !readOnly && startEditName(i)}>
+                  <span className="player-name">
                   {!readOnly && editingNameIdx === i ? (
                     <input
                       className="name-header-input"
@@ -138,7 +149,14 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
                       }}
                       autoFocus
                     />
-                  ) : shortNames[i]}
+                  ) : (
+                    <>
+                      {shortNames[i]}
+                      {i === currentDealer && <span className="dealer-tag" title="Dealer">D</span>}
+                    </>
+                  )}
+                  </span>
+                  <span className="player-total">{totals[i]}</span>
                 </th>
               ))}
             </tr>
@@ -164,7 +182,8 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
                   <td className="col-round">{ri + 1}</td>
                   <td className="col-cards">{r.cardCount}</td>
                   {players.map((_, pi) => {
-                    const isDealer = pi === rowDealer
+                    // Only the round being played marks its dealer
+                    const isDealer = isCurrent && pi === rowDealer
                     const hasBid = r.bids !== null
                     if (!scored) return [
                       <td key={`b${pi}`} className={`col-sub score-cell ${hasBid ? '' : 'score-empty'} ${isDealer ? 'col-dealer-player' : ''}`}>
@@ -176,7 +195,10 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
                     const trick = r.tricks[pi]
                     const made = trick === bid
                     return [
-                      <td key={`b${pi}`} className={`col-sub score-cell ${made ? 'made' : 'missed'} ${isDealer ? 'col-dealer-player' : ''}`}>{bid}</td>,
+                      <td key={`b${pi}`} className={`col-sub score-cell ${made ? 'made' : 'missed'}`}
+                        aria-label={made ? `bid ${bid}, made` : `bid ${bid}, took ${trick}`}>
+                        {bid}{!made && <span className="took">/{trick}</span>}
+                      </td>,
                       <td key={`s${pi}`} className="col-sub score-cell score-cum">{cumByPlayer[pi]}</td>,
                     ]
                   })}
@@ -185,27 +207,11 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
             })}
           </tbody>
         </table>
+        <p className="board-hint">
+          <span className="took-key">2/1</span> = bid 2, took 1
+          {!readOnly && <> · Tap a round to correct it, or a name to rename it</>}
+        </p>
       </div>
-
-      {done && (
-        <div className="final-banner">
-          <div className="final-title">🎉 Game Over!</div>
-          <div className="final-winner">
-            {winners.length === 1
-              ? `${players[winners[0]]} wins with ${topScore} pts`
-              : `${winners.map(i => players[i]).join(' & ')} tie with ${topScore} pts`}
-          </div>
-          <div className="final-scores">
-            {players.map((p, i) => (
-              <span key={i} className={winners.includes(i) ? 'final-score-winner' : 'final-score'}>
-                {p}: {totals[i]}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div style={{ height: 88 }} />
 
       {!done && !readOnly && (
         <div className="bottom-bar">

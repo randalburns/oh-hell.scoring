@@ -56,14 +56,17 @@ export default function Setup({ onStart, onBack }) {
             </div>
           </div>
 
-          {Array.from({ length: numPlayers }, (_, i) => (
-            <div className="field-group" key={i}>
-              <label className="field-label">Player {i + 1}</label>
-              <input className="field-input" type="text" value={playerNames[i]}
-                onChange={e => setPlayer(i, e.target.value)}
-                placeholder={`Player ${i + 1}`} autoCapitalize="words" autoComplete="off" />
-            </div>
-          ))}
+          {/* Two columns from five players up, to keep the form short */}
+          <div className={`player-fields ${numPlayers > 4 ? 'player-fields-2col' : ''}`}>
+            {Array.from({ length: numPlayers }, (_, i) => (
+              <div className="field-group" key={i}>
+                <label className="field-label" htmlFor={`player-${i}`}>Player {i + 1}</label>
+                <input className="field-input" id={`player-${i}`} type="text" value={playerNames[i]}
+                  onChange={e => setPlayer(i, e.target.value)}
+                  placeholder="Name" autoCapitalize="words" autoComplete="off" />
+              </div>
+            ))}
+          </div>
 
           <div className="field-group">
             <label className="field-label">Max Cards per Hand</label>

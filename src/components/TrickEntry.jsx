@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import NumberPad from './NumberPad'
-import { roundScore, nextUnfilled } from '../gameLogic'
+import { roundScore, formatScore, nextUnfilled } from '../gameLogic'
 import { useDigitKeys } from '../useDigitKeys'
 import { useScrollToRow } from '../useScrollToRow'
 
@@ -84,7 +84,7 @@ export default function TrickEntry({ players, playerOrder, dealerIdx, cardCount,
                   </span>
                   {t !== null && (
                     <span className={`trick-score ${made ? 'made' : 'missed'}`}>
-                      {made ? `+${roundScore(bids[pi], t)}` : roundScore(bids[pi], t)}
+                      {formatScore(roundScore(bids[pi], t))}
                     </span>
                   )}
                   <span className={`pick-value ${t === null ? 'pick-value-empty' : ''} ${pi === autoIdx ? 'pick-value-auto' : ''}`}>

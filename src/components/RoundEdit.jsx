@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import NumberPad from './NumberPad'
-import { roundScore } from '../gameLogic'
+import { roundScore, formatScore } from '../gameLogic'
 import { useDigitKeys } from '../useDigitKeys'
 
 // Corrects a round that already has bids. Tap a number to select it, then
@@ -73,7 +73,7 @@ export default function RoundEdit({ round, players, playerOrder, dealerIdx, onSa
                         aria-label={`${players[pi]} tricks ${tricks[pi]}`}
                         onClick={() => setActive({ pi, field: 'tricks' })}
                       >{tricks[pi]}</button>
-                      <span className={`trick-score ${made ? 'made' : 'missed'}`}>{score > 0 ? `+${score}` : '0'}</span>
+                      <span className={`trick-score ${made ? 'made' : 'missed'}`}>{formatScore(score)}</span>
                     </>
                   )}
                 </div>

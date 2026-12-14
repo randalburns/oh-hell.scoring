@@ -39,6 +39,13 @@ export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, o
   }
 
   const fillPct = Math.min(100, (bidSum / cardCount) * 100)
+  // While bidding: how many tricks are still unclaimed. Once everyone has
+  // bid: whether the table as a whole is over or under.
+  const tallyText = !allFilled
+    ? `${bidSum} bid · ${over ? `${bidSum - cardCount} over` : `${remaining} remaining`}`
+    : over ? `Over by ${bidSum - cardCount}`
+    : remaining > 0 ? `Under by ${remaining}`
+    : `Even — dealer can't bid ${forbidden}`
 
   return (
     <>
@@ -52,8 +59,8 @@ export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, o
           <div className="bid-tally-track">
             <div className={`bid-tally-fill ${over ? 'bid-tally-over' : ''}`} style={{ width: `${fillPct}%` }} />
           </div>
-          <div className={`bid-tally-text ${over ? 'bid-tally-text-over' : ''}`}>
-            {bidSum} bid · {over ? `${bidSum - cardCount} over` : `${remaining} remaining`}
+          <div className={`bid-tally-text ${allFilled ? 'bid-tally-text-final' : ''} ${over || dealerBlocked ? 'bid-tally-text-over' : ''}`}>
+            {tallyText}
           </div>
         </div>
 

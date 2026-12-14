@@ -24,6 +24,11 @@ export function roundScore(bid, actual) {
   return actual === bid ? 10 + actual : actual
 }
 
+// A round score as shown in the sheets: "+12", or "0" when nothing was scored
+export function formatScore(score) {
+  return score > 0 ? `+${score}` : '0'
+}
+
 // Cumulative totals per player across all scored rounds
 export function cumulativeTotals(rounds, numPlayers) {
   const totals = Array(numPlayers).fill(0)

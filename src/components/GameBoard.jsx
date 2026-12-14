@@ -218,11 +218,11 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
           <div className="dealer-badge">Dealer: {players[currentDealer]}</div>
           {!bidsLocked ? (
             <button className="btn-primary btn-add-hand" onClick={() => setShowBids(true)}>
-              Enter Bids — Round {currentRoundIdx + 1} ({currentRound.cardCount} cards)
+              Enter Bids · {currentRound.cardCount} card{currentRound.cardCount !== 1 ? 's' : ''}
             </button>
           ) : (
             <button className="btn-primary btn-add-hand" onClick={() => setShowTricks(true)}>
-              Enter Tricks — Round {currentRoundIdx + 1}
+              Enter Tricks · {currentRound.cardCount} card{currentRound.cardCount !== 1 ? 's' : ''}
             </button>
           )}
         </div>

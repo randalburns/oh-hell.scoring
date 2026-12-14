@@ -2,6 +2,7 @@ import { useState } from 'react'
 import NumberPad from './NumberPad'
 import { roundScore, nextUnfilled } from '../gameLogic'
 import { useDigitKeys } from '../useDigitKeys'
+import { useScrollToRow } from '../useScrollToRow'
 
 export default function TrickEntry({ players, playerOrder, dealerIdx, cardCount, bids, onConfirm, onCancel }) {
   // Only what has been entered by hand; null = not entered
@@ -31,6 +32,10 @@ export default function TrickEntry({ players, playerOrder, dealerIdx, cardCount,
   }
   useDigitKeys(pick)
 
+  // With many players the list scrolls: keep the player being entered, or
+  // the one just filled in automatically, in view
+  const listRef = useScrollToRow(active ?? autoIdx)
+
   function handleConfirm() {
     if (!sumOk) return
     onConfirm(tricks)
@@ -59,14 +64,14 @@ export default function TrickEntry({ players, playerOrder, dealerIdx, cardCount,
           </div>
         </div>
 
-        <div className="bid-grid-scroll">
+        <div className="bid-grid-scroll" ref={listRef}>
           <div className="bid-grid">
             {playerOrder.map(pi => {
               const isDealer = pi === dealerIdx
               const t = tricks[pi]
               const made = t !== null && t === bids[pi]
               return (
-                <button type="button" key={pi}
+                <button type="button" key={pi} data-pi={pi}
                   className={`pick-row ${pi === active ? 'pick-row-active' : ''} ${isDealer ? 'pick-row-dealer' : ''}`}
                   onClick={() => setActive(pi)}
                 >

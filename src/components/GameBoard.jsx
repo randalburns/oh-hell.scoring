@@ -251,7 +251,6 @@ export default function GameBoard({ players, sessionName, rounds, currentRoundId
           players={players}
           dealerIdx={dealerForRound(editingIdx, players.length)}
           playerOrder={bidOrder(editingIdx, players.length)}
-          requireTricks={editingIdx < currentRoundIdx}
           onSave={handleEditSave}
           onCancel={() => setEditingIdx(null)}
         />

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import scream from '../assets/scream.jpg'
 
 export default function Home({ sessions, onNew, onResume, onDelete }) {
@@ -24,6 +25,7 @@ export default function Home({ sessions, onNew, onResume, onDelete }) {
 }
 
 function SessionCard({ session, onResume, onDelete }) {
+  const [confirming, setConfirming] = useState(false)
   const { name, players, currentRoundIdx, rounds, completed, updatedAt } = session
   const date = new Date(updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
   return (
@@ -36,10 +38,19 @@ function SessionCard({ session, onResume, onDelete }) {
         </div>
       </div>
       <div className="session-right">
-        <span className={`session-badge ${completed ? 'badge-done' : 'badge-active'}`}>
-          {completed ? 'Done' : 'Active'}
-        </span>
-        <button className="session-delete" onClick={e => { e.stopPropagation(); onDelete() }} aria-label="Delete">×</button>
+        {confirming ? (
+          <>
+            <button className="session-confirm" onClick={e => { e.stopPropagation(); onDelete() }}>Delete</button>
+            <button className="session-keep" onClick={e => { e.stopPropagation(); setConfirming(false) }}>Keep</button>
+          </>
+        ) : (
+          <>
+            <span className={`session-badge ${completed ? 'badge-done' : 'badge-active'}`}>
+              {completed ? 'Done' : 'Active'}
+            </span>
+            <button className="session-delete" onClick={e => { e.stopPropagation(); setConfirming(true) }} aria-label={`Delete ${name}`}>×</button>
+          </>
+        )}
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { useState, Fragment } from 'react'
 import NumberPad from './NumberPad'
 import { nextUnfilled } from '../gameLogic'
 import { useDigitKeys } from '../useDigitKeys'
+import { useScrollToRow } from '../useScrollToRow'
 
 export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, onConfirm, onCancel }) {
   const [bids, setBids] = useState(() => Array(players.length).fill(null))
@@ -30,6 +31,8 @@ export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, o
   }
   useDigitKeys(pick)
 
+  const listRef = useScrollToRow(active)
+
   function handleConfirm() {
     if (!allFilled || dealerBlocked) return
     onConfirm(bids)
@@ -54,7 +57,7 @@ export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, o
           </div>
         </div>
 
-        <div className="bid-grid-scroll">
+        <div className="bid-grid-scroll" ref={listRef}>
           <div className="bid-grid">
             {playerOrder.map(pi => {
               const isDealer = pi === dealerIdx
@@ -67,7 +70,7 @@ export default function BidEntry({ players, playerOrder, dealerIdx, cardCount, o
                       {hasForbidden ? ` — no ${forbidden}` : ' — any bid OK'}
                     </div>
                   )}
-                  <button type="button"
+                  <button type="button" data-pi={pi}
                     className={`pick-row ${pi === active ? 'pick-row-active' : ''} ${isDealer ? 'pick-row-dealer' : ''}`}
                     onClick={() => setActive(pi)}
                   >
